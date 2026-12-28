@@ -1,0 +1,13 @@
+group = 'expo.modules.macalnative'
+version = '1.0.0'
+
+apply plugin: 'com.android.library'
+apply plugin: 'expo-module-gradle-plugin'
+
+android {
+  namespace "expo.modules.macalnative"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}
