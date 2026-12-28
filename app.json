@@ -9,10 +9,7 @@
     "scheme": "macal",
     "android": {
       "package": "com.macal.money",
-      "versionCode": 1,
-      "adaptiveIcon": {
-        "backgroundColor": "#F7F8FC"
-      }
+      "versionCode": 1
     },
     "plugins": [
       [
