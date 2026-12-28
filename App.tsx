@@ -248,7 +248,6 @@ const styles = StyleSheet.create({
   helper: { color: COLORS.muted, fontSize: 13, lineHeight: 19, marginBottom: 24 },
   backButton: { width: 42, height: 42, borderRadius: 14, backgroundColor: COLORS.white, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: COLORS.line },
   backText: { color: COLORS.ink, fontSize: 28, lineHeight: 30 },
-  topTitle: { fontSize: 20, color: COLORS.ink, fontWeight: '800' },
   providerRow: { flexDirection: 'row', gap: 10, marginBottom: 27 },
   provider: { flex: 1, minHeight: 54, borderRadius: 15, borderWidth: 1, borderColor: COLORS.line, backgroundColor: COLORS.white, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
   providerSelected: { borderColor: COLORS.blue, backgroundColor: COLORS.blueSoft },
