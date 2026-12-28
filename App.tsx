@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import {
   Alert,
+  PermissionsAndroid,
+  Platform,
   Pressable,
   ScrollView,
   StatusBar,
@@ -10,6 +12,8 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+
+import MacalNative, { type MacalDeviceProfile, type MacalSimSubscription } from './modules/macal-native';
 
 type Tab = 'Home' | 'Activity' | 'Insights' | 'Settings';
 type Provider = 'MTN MoMo' | 'Airtel Money';
@@ -63,6 +67,51 @@ export default function App() {
   const [amount, setAmount] = useState('');
   const { width } = useWindowDimensions();
   const compact = width < 370;
+  const [deviceProfile, setDeviceProfile] = useState<MacalDeviceProfile | null>(null);
+  const [simSubscriptions, setSimSubscriptions] = useState<MacalSimSubscription[]>([]);
+  const [simCheckMessage, setSimCheckMessage] = useState('SIM information has not been checked yet.');
+
+  React.useEffect(() => {
+    try {
+      setDeviceProfile(MacalNative.getDeviceProfile());
+    } catch {
+      setDeviceProfile(null);
+    }
+  }, []);
+
+  const checkSimSubscriptions = async () => {
+    if (Platform.OS !== 'android') {
+      setSimCheckMessage('SIM inspection is currently available on Android only.');
+      return;
+    }
+
+    const permission = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.READ_PHONE_STATE,
+      {
+        title: 'Allow Macal to identify your SIM cards',
+        message: 'Macal uses this permission to identify your mobile networks and select the correct SIM for a transaction. It does not read your contacts or mobile-money PIN.',
+        buttonPositive: 'Allow',
+        buttonNegative: 'Not now',
+      },
+    );
+
+    if (permission !== PermissionsAndroid.RESULTS.GRANTED) {
+      setSimCheckMessage('SIM permission was not granted. You can enable it later in Android settings.');
+      return;
+    }
+
+    try {
+      const result = MacalNative.getSimSubscriptions();
+      setSimSubscriptions(result.subscriptions);
+      setSimCheckMessage(
+        result.subscriptions.length
+          ? `Found ${result.subscriptions.length} active SIM subscription(s).`
+          : 'Permission granted, but Android did not report an active SIM subscription.',
+      );
+    } catch {
+      setSimCheckMessage('We could not read SIM information on this device.');
+    }
+  };
 
   const totalBalance = useMemo(() => 'RWF 486,500', []);
 
@@ -171,6 +220,30 @@ export default function App() {
             {tab === 'Settings' && (
               <>
                 <Text style={styles.eyebrow}>PREFERENCES</Text><Text style={styles.heroHeading}>Settings</Text><Text style={styles.helper}>Manage your app and mobile-money connections.</Text>
+                <View style={styles.deviceCard}>
+                  <Text style={styles.settingText}>Device compatibility</Text>
+                  <Text style={styles.deviceMeta}>
+                    {deviceProfile
+                      ? `${deviceProfile.manufacturer} ${deviceProfile.model} · Android ${deviceProfile.androidVersion} (API ${deviceProfile.apiLevel})`
+                      : 'Native device information will appear in a Macal development build.'}
+                  </Text>
+                  <Text style={styles.deviceMeta}>
+                    {deviceProfile?.hasTelephony ? 'Telephony hardware detected' : 'Telephony capability not yet confirmed'}
+                  </Text>
+                  <Pressable onPress={checkSimSubscriptions} style={styles.secondaryButton}>
+                    <Text style={styles.secondaryButtonText}>Detect my SIM cards</Text>
+                  </Pressable>
+                  <Text style={styles.deviceMeta}>{simCheckMessage}</Text>
+                  {simSubscriptions.map((sim) => (
+                    <View key={sim.subscriptionId} style={styles.simRow}>
+                      <View style={styles.networkDot} />
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.settingText}>{sim.carrierName}</Text>
+                        <Text style={styles.deviceMeta}>{sim.displayName} · SIM slot {sim.simSlotIndex + 1}</Text>
+                      </View>
+                    </View>
+                  ))}
+                </View>
                 {['Mobile-money networks', 'Privacy and permissions', 'Notifications', 'Appearance', 'About Macal'].map((item) => <View key={item} style={styles.settingRow}><Text style={styles.settingText}>{item}</Text><Text style={styles.settingChevron}>›</Text></View>)}
                 <View style={styles.notice}><Text style={styles.noticeText}>Macal is currently a development prototype. No real payments are made from these screens.</Text></View>
               </>
@@ -271,6 +344,11 @@ const styles = StyleSheet.create({
   progressTrack: { height: 8, borderRadius: 8, backgroundColor: COLORS.paper, marginTop: 22, overflow: 'hidden' },
   progressFill: { width: '64%', height: 8, borderRadius: 8, backgroundColor: COLORS.blue },
   insightFoot: { color: COLORS.muted, fontSize: 10, lineHeight: 15, marginTop: 12 },
+  deviceCard: { backgroundColor: COLORS.white, borderRadius: 20, borderWidth: 1, borderColor: COLORS.line, padding: 16, marginBottom: 18 },
+  deviceMeta: { color: COLORS.muted, fontSize: 11, lineHeight: 17, marginTop: 6 },
+  secondaryButton: { minHeight: 46, borderRadius: 14, backgroundColor: COLORS.blueSoft, alignItems: 'center', justifyContent: 'center', marginTop: 14, paddingHorizontal: 14 },
+  secondaryButtonText: { color: COLORS.blue, fontSize: 12, fontWeight: '800' },
+  simRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 13, marginTop: 10, borderTopWidth: 1, borderTopColor: COLORS.line },
   settingRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 18, borderBottomWidth: 1, borderBottomColor: COLORS.line },
   settingText: { color: COLORS.ink, fontSize: 13, fontWeight: '600' },
   settingChevron: { color: COLORS.muted, fontSize: 23 },
