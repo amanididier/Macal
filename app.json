@@ -5,11 +5,13 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
     "scheme": "macal",
     "android": {
       "package": "com.macal.money",
-      "versionCode": 1
+      "versionCode": 1,
+      "permissions": [
+        "READ_PHONE_STATE"
+      ]
     },
     "plugins": [
       [
@@ -23,9 +25,7 @@
       "policy": "fingerprint"
     },
     "updates": {
-      "enabled": true,
-      "checkAutomatically": "ON_LOAD",
-      "fallbackToCacheTimeout": 0
+      "enabled": false
     },
     "extra": {
       "eas": {}
