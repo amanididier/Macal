@@ -2,36 +2,71 @@
 
 Macal is a Rwanda-focused mobile-money companion for MTN MoMo and Airtel Money.
 
-## Stack
-- Expo SDK 55 + React Native + TypeScript for the responsive interface.
-- A local Expo native module with Kotlin for Android-only capabilities.
-- Expo Application Services (EAS) for cloud Android builds and over-the-air JavaScript/UI updates.
-- GitHub for source control and continuous integration.
+## Technology
 
-## Development
-The first Android development build is intended to be created on Expo's cloud build service; Android Studio is not required on the developer's laptop.
+- Expo SDK 58, React Native 0.88 and TypeScript for the responsive Android-first interface.
+- A local Expo native module written in Kotlin for Android device and SIM capabilities.
+- GitHub Codespaces for browser-based development.
+- GitHub Actions for cloud Android APK builds.
+- Expo development client for live JavaScript/UI iteration on a physical phone.
 
-1. Use GitHub Codespaces or a light local editor with Node.js 20.19+ and Git.
-2. Install dependencies with `npm install`.
-3. Create/link the EAS project once with `npx eas-cli@latest login` and `npx eas-cli@latest init`.
-4. Configure OTA updates once with `npx eas-cli@latest update:configure`.
-5. Create the first installable development APK with `npx eas-cli@latest build --platform android --profile development`.
-6. Install that APK on the Xiaomi once. For live development, run `npx expo start --dev-client` and connect the app to the development server. For remote preview updates, publish JavaScript/UI changes with `npx eas-cli@latest update --channel preview --message "Describe the change"`.
+## Cloud-first workflow
 
-A development client stays installed while JavaScript and UI changes stream from the dev server. A release/preview build can receive compatible EAS Updates without reinstalling. Native Kotlin, permission, SDK, or native dependency changes require a new cloud APK.
+No local Android Studio installation is required for the normal development workflow.
 
-Native Kotlin changes, permissions, and native dependency changes require a new development build. JavaScript, layout, styles, and assets can be delivered as OTA updates when compatible with the installed runtime.
+### Open the cloud workspace
 
-## Safety and transaction design
-- The app must never collect or transmit a mobile-money PIN to an AI model.
-- The user reviews the recipient and amount and authorizes payment through the provider's secure flow.
-- A payment is only marked successful after a trustworthy provider confirmation is received.
-- Uncertain outcomes must never trigger automatic payment retries.
-- Initial screens use clearly labelled sample data; no real payment is performed by the UI prototype.
+1. Open the repository in GitHub.
+2. Choose **Code → Codespaces → Create codespace on main**.
+3. Wait for the dev container to finish creating and installing dependencies.
 
-## First milestones
-1. Responsive Macal UI shell and navigation.
-2. Cloud development APK and phone-based live UI iteration.
-3. Kotlin device/SIM capability checks.
-4. Safe USSD feasibility tests on physical MTN and Airtel SIMs.
-5. Transaction notification/SMS ingestion and local transaction history.
+### Build an installable APK
+
+Every push to `main`, pull request, or manual run can trigger the **Macal Android APK** workflow.
+
+1. Open the repository's **Actions** tab.
+2. Select **Macal Android APK**.
+3. Open the successful run.
+4. Download the `macal-android-development-apk` artifact.
+5. Extract the ZIP and install `app-debug.apk` on the Android phone.
+
+The APK is a development build containing the Expo development client and Macal's Kotlin module. It is for testing, not public release.
+
+### See UI changes without reinstalling
+
+Install the development APK once. In the Codespaces terminal run:
+
+```bash
+npm install
+npx expo start --dev-client --tunnel
+```
+
+Keep the terminal running. Open Macal on the phone, choose the development server from the developer launcher, or scan the displayed QR code if prompted. JavaScript, layout and styling changes then appear through Fast Refresh.
+
+Native Kotlin code, Android permissions, native dependencies, or app configuration changes require another Android APK build and installation.
+
+## Current native capability
+
+The Kotlin module currently exposes:
+- Android manufacturer, model, Android version, API level and telephony capability.
+- Active SIM subscription metadata after the user grants Android's `READ_PHONE_STATE` permission.
+
+Macal does not read SIM phone numbers. The first SIM check is a device capability test, not a payment integration.
+
+## Transaction safety rules
+
+- Never collect, store, or send a mobile-money PIN to an AI model.
+- Always show the recipient, network and amount for user review before authorization.
+- The user must authorize payments through the provider's secure flow.
+- A payment is successful only after trustworthy provider confirmation.
+- An unknown outcome must never trigger an automatic payment retry.
+- Sample balances and transactions must be clearly labelled and must never be presented as live provider data.
+
+## Roadmap
+
+1. Responsive home, send, activity, insights and settings screens.
+2. Cloud APK pipeline and live UI development loop.
+3. Physical-device SIM detection on MTN and Airtel.
+4. Safe USSD feasibility tests and explicit authorization hand-off.
+5. Notification/transaction confirmation ingestion.
+6. Local transaction history, categorization and spending insights.
