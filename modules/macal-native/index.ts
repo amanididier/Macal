@@ -8,8 +8,22 @@ export type MacalDeviceProfile = {
   hasTelephony: boolean;
 };
 
+export type MacalSimSubscription = {
+  carrierName: string;
+  displayName: string;
+  simSlotIndex: number;
+  countryIso: string;
+  subscriptionId: number;
+};
+
+export type MacalSimResult = {
+  permissionGranted: boolean;
+  subscriptions: MacalSimSubscription[];
+};
+
 type MacalNativeModuleType = {
   getDeviceProfile(): MacalDeviceProfile;
+  getSimSubscriptions(): MacalSimResult;
 };
 
 export default requireNativeModule<MacalNativeModuleType>('MacalNative');
