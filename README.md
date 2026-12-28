@@ -9,13 +9,16 @@ Macal is a Rwanda-focused mobile-money companion for MTN MoMo and Airtel Money.
 - GitHub for source control and continuous integration.
 
 ## Development
-The first development build is created in the cloud; Android Studio is not required on the developer's laptop.
+The first Android development build is intended to be created on Expo's cloud build service; Android Studio is not required on the developer's laptop.
 
-1. Install Node.js 20.19+ and Git, or use GitHub Codespaces.
+1. Use GitHub Codespaces or a light local editor with Node.js 20.19+ and Git.
 2. Install dependencies with `npm install`.
-3. Run `npx expo start --dev-client` and open Macal's development build on the phone.
-4. For a cloud preview APK, run `eas build --platform android --profile preview`.
-5. After EAS Update is configured, publish JavaScript/UI changes with `eas update --channel preview --message "Describe the change"`.
+3. Create/link the EAS project once with `npx eas-cli@latest login` and `npx eas-cli@latest init`.
+4. Configure OTA updates once with `npx eas-cli@latest update:configure`.
+5. Create the first installable development APK with `npx eas-cli@latest build --platform android --profile development`.
+6. Install that APK on the Xiaomi once. For live development, run `npx expo start --dev-client` and connect the app to the development server. For remote preview updates, publish JavaScript/UI changes with `npx eas-cli@latest update --channel preview --message "Describe the change"`.
+
+A development client stays installed while JavaScript and UI changes stream from the dev server. A release/preview build can receive compatible EAS Updates without reinstalling. Native Kotlin, permission, SDK, or native dependency changes require a new cloud APK.
 
 Native Kotlin changes, permissions, and native dependency changes require a new development build. JavaScript, layout, styles, and assets can be delivered as OTA updates when compatible with the installed runtime.
 
