@@ -134,7 +134,7 @@ export default function App() {
 
   return (
     <View style={styles.root}>
-      <StatusBar barStyle="dark-content" backgroundColor={COLORS.paper} />
+      <StatusBar barStyle="dark-content" />
       {screen === 'send' ? (
         <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
           <View style={styles.topLine}>

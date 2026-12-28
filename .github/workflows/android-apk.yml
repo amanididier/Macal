@@ -36,6 +36,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Install Android SDK 37
         run: sdkmanager "platforms;android-37" "build-tools;37.0.0" "platform-tools"
@@ -46,8 +48,14 @@ jobs:
       - name: Install JavaScript dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Align Expo packages
+      - name: Align Expo SDK dependencies
         run: npx expo install --fix
+
+      - name: Check TypeScript
+        run: npm run typecheck
+
+      - name: Check Expo dependencies
+        run: npx expo-doctor
 
       - name: Validate Expo configuration
         run: npx expo config --type public
@@ -59,7 +67,7 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon :app:assembleDebug
+          ./gradlew --no-daemon --stacktrace :app:assembleDebug
 
       - name: Upload Macal development APK
         uses: actions/upload-artifact@v4
