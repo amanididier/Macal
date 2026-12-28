@@ -4,19 +4,20 @@
   "private": true,
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
-    "start": "expo start --dev-client",
+    "start": "expo start --dev-client --tunnel",
+    "start:lan": "expo start --dev-client",
     "android": "expo run:android",
     "typecheck": "tsc --noEmit",
     "doctor": "expo-doctor",
     "export:android": "expo export --platform android"
   },
   "dependencies": {
-    "expo": "~55.0.0",
-    "expo-dev-client": "~55.0.41",
-    "expo-updates": "~55.0.33",
+    "expo": "~58.0.0",
+    "expo-dev-client": "~58.0.23",
+    "expo-updates": "~58.0.25",
     "macal-native": "file:./modules/macal-native",
-    "react": "19.2.0",
-    "react-native": "0.83.1"
+    "react": "19.3.0",
+    "react-native": "0.88.0"
   },
   "devDependencies": {
     "@types/react": "~19.2.0",
