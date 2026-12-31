@@ -179,16 +179,34 @@ class MacalNativeModule : Module() {
       mapOf("started" to true, "mode" to "ACTION_DIAL")
     }
 
-    Function("callUssd") { dialString: String ->
+    Function("callUssd") { dialString: String, requestedSubscriptionId: Int ->
       val context = requireContext()
       if (context.checkSelfPermission(Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
         throw SecurityException("Phone call permission was not granted")
       }
+
       val safeString = validateUssdString(dialString)
-      val intent = Intent(Intent.ACTION_CALL, Uri.parse("tel:${Uri.encode(safeString)}"))
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-      context.startActivity(intent)
-      mapOf("started" to true, "mode" to "ACTION_CALL")
+      val uri = Uri.parse("tel:${Uri.encode(safeString)}")
+      val telecomManager = context.getSystemService(android.telecom.TelecomManager::class.java)
+      val extras = android.os.Bundle()
+      var selectedAccount = false
+
+      if (requestedSubscriptionId >= 0) {
+        val phoneAccount = telecomManager?.callCapablePhoneAccounts
+          ?.firstOrNull { it.id == requestedSubscriptionId.toString() }
+          ?: throw IllegalArgumentException("The selected SIM is not available for outgoing calls")
+        extras.putParcelable(android.telecom.TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, phoneAccount)
+        selectedAccount = true
+      }
+
+      if (telecomManager != null) {
+        telecomManager.placeCall(uri, extras)
+        mapOf("started" to true, "mode" to "TelecomManager.placeCall", "simSelected" to selectedAccount)
+      } else {
+        val intent = Intent(Intent.ACTION_CALL, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+        mapOf("started" to true, "mode" to "ACTION_CALL", "simSelected" to false)
+      }
     }
 
     OnDestroy {
