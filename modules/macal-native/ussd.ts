@@ -46,6 +46,13 @@ export function openUssdShortcut(template: string, values: UssdFieldValues) {
  * Call this only after showing the provider, recipient and amount for explicit
  * user confirmation. It never inserts or handles a mobile-money PIN.
  */
-export function callUssdShortcut(template: string, values: UssdFieldValues) {
-  return MacalNative.callUssd(buildUssdDialString(template, values));
+export function callUssdShortcut(
+  template: string,
+  values: UssdFieldValues,
+  subscriptionId?: number,
+) {
+  return MacalNative.callUssd(
+    buildUssdDialString(template, values),
+    subscriptionId ?? -1,
+  );
 }
