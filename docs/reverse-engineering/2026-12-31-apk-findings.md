@@ -51,7 +51,7 @@ The package is a Flutter app. Its native DEX includes a method-channel handler w
 - `android.intent.action.CALL`
 - `telecom` / `TelecomManager`
 
-This confirms a native direct-call handoff for a supplied USSD code using an Android `tel:` URI and `ACTION_CALL`. It matches the observed one-launch shortcut approach. The exact operator transaction templates and the Dart-side UI/template logic cannot yet be confirmed because the uploaded APK is truncated before its final DEX completes and has no usable ZIP central directory.
+This confirms a native direct-call handoff for a supplied USSD code: the method encodes the supplied `code`, builds a `tel:` URI, obtains `TelecomManager`, and invokes `TelecomManager.placeCall`; its bytecode also contains an `ACTION_CALL` Intent path. This matches the observed one-launch shortcut approach and is more specific than simply opening the dialer. The exact operator transaction templates and the Dart-side UI/template logic cannot yet be confirmed because the uploaded APK is truncated before its final DEX completes and has no usable ZIP central directory.
 
 ## Macal repository baseline
 
