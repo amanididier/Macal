@@ -48,7 +48,7 @@ type MacalNativeModuleType = {
 };
 
 const MacalNative = requireNativeModule<MacalNativeModuleType>('MacalNative');
-const emitter = new EventEmitter(MacalNative);
+const emitter = new EventEmitter(MacalNative as any) as EventEmitter<{ onSmsReceived: MacalSmsMessage }>;
 
 export function addSmsReceivedListener(
   listener: (message: MacalSmsMessage) => void,
