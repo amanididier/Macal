@@ -53,8 +53,12 @@ export default function SmsIntegrationPanel() {
     [messages],
   );
 
+  type SmsPermission =
+    | typeof PermissionsAndroid.PERMISSIONS.READ_SMS
+    | typeof PermissionsAndroid.PERMISSIONS.RECEIVE_SMS;
+
   const requestSmsPermission = async (
-    permission: typeof PermissionsAndroid.PERMISSIONS.READ_SMS,
+    permission: SmsPermission,
     title: string,
     message: string,
   ) => {
