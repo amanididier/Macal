@@ -44,7 +44,7 @@ type MacalNativeModuleType = {
   startSmsReceiver(): { started: boolean; alreadyRunning: boolean };
   stopSmsReceiver(): { stopped: boolean };
   openUssdDialer(dialString: string): { started: boolean; mode: 'ACTION_DIAL' };
-  callUssd(dialString: string): { started: boolean; mode: 'ACTION_CALL' };
+  callUssd(dialString: string, subscriptionId: number): { started: boolean; mode: 'ACTION_CALL' | 'TelecomManager.placeCall'; simSelected: boolean };
 };
 
 const MacalNative = requireNativeModule<MacalNativeModuleType>('MacalNative');
