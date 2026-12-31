@@ -29,7 +29,7 @@ The compiled implementation:
 - Uses the error text `SMS read permission was not granted` when permission is absent.
 
 ### Incoming SMS listener
-The compiled implementation has `attachReceiver` and `detachReceiver` methods. The receiver:
+The compiled implementation has `attachReceiver` and `detachReceiver` methods. The manifest does not declare a dedicated SMS broadcast receiver; the listener is registered dynamically by the app's native module while its process is active. The JavaScript bundle says messages received while the app is closed are picked up when the inbox is scanned after reopening. The receiver:
 - Checks for `android.permission.RECEIVE_SMS`.
 - Listens for `android.provider.Telephony.SMS_RECEIVED`.
 - Extracts `address`, `body`, `date`, `dateSent`, `read`, `threadId`, and `type`.
