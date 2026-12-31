@@ -35,7 +35,9 @@ The compiled implementation has `attachReceiver` and `detachReceiver` methods. T
 - Extracts `address`, `body`, `date`, `dateSent`, `read`, `threadId`, and `type`.
 - Emits those fields through `onSmsReceived`.
 
-This is strong evidence of a real inbox-reader plus incoming-SMS event module. The APK evidence does not yet establish eBara's complete transaction parsing rules, sender allowlist, or exact MTN/Airtel message formats.
+This is strong evidence of a real inbox-reader plus incoming-SMS event module. The JavaScript bundle also contains transaction-recognition patterns for incoming transfers (e.g. received from), outgoing transfers (sent to/for), payment confirmations, withdrawals, cash deposits, Mokash deposits, and airtime/bundle purchases. It includes separate fee/charge, balance and reference/TXID extraction patterns. These are wording patterns, not proof that every carrier message variant is covered; exact sender allowlists and live examples still need validation.
+
+The bundle exposes a local SQLite transactions table with fields: `id`, `accountId`, `type`, `amount`, `currency`, `sender`, `receiver`, `description`, `category`, `date`, `time`, `rawSms`, `transactionId`, `balance`, and `fee`. It creates date/time and account indexes and a unique index on transaction ID. This provides a useful reference data model for Macal.
 
 ## Nokanda — confirmed USSD handoff
 
