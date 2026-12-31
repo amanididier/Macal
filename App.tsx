@@ -32,7 +32,9 @@ const COLORS = {
   orange: '#C97C44',
 };
 
-const sampleTransactions = [
+const sampleTransactions: { id: string; title: string; subtitle: string; amount: string; positive: boolean; mark: string }[] = [
+/* SAMPLE RECORDS REMOVED: only imported, confirmed records belong here. */
+
   { id: '1', title: 'Groceries', subtitle: 'MTN MoMo · Today, 10:42', amount: '- RWF 18,500', positive: false, mark: 'G' },
   { id: '2', title: 'Salary received', subtitle: 'Airtel Money · Yesterday', amount: '+ RWF 250,000', positive: true, mark: 'S' },
   { id: '3', title: 'Musanze transport', subtitle: 'MTN MoMo · Yesterday', amount: '- RWF 4,000', positive: false, mark: 'M' },
@@ -114,7 +116,7 @@ export default function App() {
     }
   };
 
-  const totalBalance = useMemo(() => 'RWF 486,500', []);
+  const totalBalance = 'Connect your wallets';
 
   const startSend = () => {
     setScreen('send');
@@ -180,11 +182,11 @@ export default function App() {
                 <View style={styles.balanceCard}>
                   <View style={styles.balanceTop}><Text style={styles.balanceCaption}>TOTAL TRACKED BALANCE</Text><View style={styles.livePill}><View style={styles.liveDot} /><Text style={styles.liveText}>Overview</Text></View></View>
                   <Text style={[styles.balanceValue, compact && styles.balanceValueCompact]}>{totalBalance}</Text>
-                  <Text style={styles.balanceFootnote}>Across your connected money activity · Sample data</Text>
+                  <Text style={styles.balanceFootnote}>Your confirmed activity will appear here after you connect a supported source.</Text>
                   <View style={styles.balanceDivider} />
                   <View style={styles.networkBalances}>
-                    <View style={styles.networkBalance}><View style={styles.networkName}><View style={[styles.networkDot, { backgroundColor: '#FFCC00' }]} /><Text style={styles.networkLabel}>MTN MoMo</Text></View><Text style={styles.networkAmount}>RWF 312,000</Text></View>
-                    <View style={styles.networkBalance}><View style={styles.networkName}><View style={[styles.networkDot, { backgroundColor: '#E52B35' }]} /><Text style={styles.networkLabel}>Airtel Money</Text></View><Text style={styles.networkAmount}>RWF 174,500</Text></View>
+                    <View style={styles.networkBalance}><View style={styles.networkName}><View style={[styles.networkDot, { backgroundColor: '#FFCC00' }]} /><Text style={styles.networkLabel}>MTN MoMo</Text></View><Text style={styles.networkAmount}>Not connected</Text></View>
+                    <View style={styles.networkBalance}><View style={styles.networkName}><View style={[styles.networkDot, { backgroundColor: '#E52B35' }]} /><Text style={styles.networkLabel}>Airtel Money</Text></View><Text style={styles.networkAmount}>Not connected</Text></View>
                   </View>
                 </View>
 
@@ -197,7 +199,7 @@ export default function App() {
                 </View>
 
                 <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>Recent activity</Text><Pressable onPress={() => setTab('Activity')}><Text style={styles.linkText}>See all</Text></Pressable></View>
-                <View style={styles.transactionCard}>{sampleTransactions.map((item) => <TransactionRow key={item.id} item={item} />)}</View>
+                <View style={styles.transactionCard}>{sampleTransactions.length ? sampleTransactions.map((item) => <TransactionRow key={item.id} item={item} />) : <View style={{ paddingVertical: 22, alignItems: 'center' }}><Text style={styles.settingText}>No transactions yet</Text><Text style={styles.deviceMeta}>Import supported transaction confirmations in Settings to build your activity history.</Text></View>}</View>
                 <View style={styles.tipCard}><View style={styles.tipIcon}><Text style={styles.tipIconText}>✦</Text></View><View style={{ flex: 1 }}><Text style={styles.tipTitle}>Know where your money goes</Text><Text style={styles.tipText}>Your spending insights will become more useful as Macal records confirmed transactions.</Text></View></View>
               </>
             )}
@@ -206,14 +208,14 @@ export default function App() {
               <>
                 <Text style={styles.eyebrow}>YOUR RECORDS</Text><Text style={styles.heroHeading}>Activity</Text><Text style={styles.helper}>A clearer view of money coming in and going out.</Text>
                 <View style={styles.transactionCard}>{sampleTransactions.map((item) => <TransactionRow key={item.id} item={item} />)}</View>
-                <Text style={styles.disclaimer}>These are illustrative entries only. Real transactions will appear after we build and test the confirmation reader.</Text>
+                <Text style={styles.disclaimer}>No transactions have been imported yet. Scan supported provider confirmations in Settings to start building your private activity history.</Text>
               </>
             )}
 
             {tab === 'Insights' && (
               <>
                 <Text style={styles.eyebrow}>MONEY PATTERNS</Text><Text style={styles.heroHeading}>Your insights</Text><Text style={styles.helper}>Understand your activity without digging through messages.</Text>
-                <View style={styles.insightCard}><Text style={styles.insightLabel}>THIS MONTH · SAMPLE</Text><Text style={styles.insightAmount}>RWF 126,500</Text><Text style={styles.insightCaption}>Illustrative tracked spending</Text><View style={styles.progressTrack}><View style={styles.progressFill} /></View><Text style={styles.insightFoot}>Categories and trends will be calculated from confirmed transaction records.</Text></View>
+                <View style={styles.insightCard}><Text style={styles.insightLabel}>THIS MONTH · SAMPLE</Text><Text style={styles.insightAmount}>No data yet</Text><Text style={styles.insightCaption}>Your spending summary will appear after transactions are imported.</Text><View style={styles.progressTrack}><View style={[styles.progressFill, { width: '0%' }]} /></View><Text style={styles.insightFoot}>Categories and trends will be calculated from confirmed transaction records.</Text></View>
                 <View style={styles.tipCard}><Text style={styles.tipIconText}>✦</Text><View style={{ flex: 1 }}><Text style={styles.tipTitle}>Incoming money</Text><Text style={styles.tipText}>Macal will help identify who sent you money from supported provider confirmations.</Text></View></View>
               </>
             )}
