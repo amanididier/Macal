@@ -4,8 +4,8 @@
   "private": true,
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
-    "start": "expo start --dev-client --tunnel",
-    "start:lan": "expo start --dev-client",
+    "start": "expo start",
+    "start:lan": "expo start --lan",
     "android": "expo run:android",
     "typecheck": "tsc --noEmit",
     "doctor": "expo-doctor",
@@ -13,7 +13,6 @@
   },
   "dependencies": {
     "expo": "~58.1.5",
-    "expo-dev-client": "~58.0.23",
     "expo-updates": "~58.0.25",
     "macal-native": "file:./modules/macal-native",
     "react": "19.3.0",
