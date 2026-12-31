@@ -246,7 +246,6 @@ export default function App() {
                   ))}
                 </View>
                 <SmsIntegrationPanel />
-                <SmsIntegrationPanel />
                 {['Mobile-money networks', 'Privacy and permissions', 'Notifications', 'Appearance', 'About Macal'].map((item) => <View key={item} style={styles.settingRow}><Text style={styles.settingText}>{item}</Text><Text style={styles.settingChevron}>›</Text></View>)}
                 <View style={styles.notice}><Text style={styles.noticeText}>Macal is currently a development prototype. No real payments are made from these screens.</Text></View>
               </>
