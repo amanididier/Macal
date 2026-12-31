@@ -12,6 +12,7 @@ import MacalNative, {
   addSmsReceivedListener,
   type MacalSmsMessage,
 } from './modules/macal-native';
+import { parseMobileMoneySms } from './modules/macal-native/smsParser';
 
 const INK = '#111318';
 const MUTED = '#777D89';
@@ -149,6 +150,16 @@ export default function SmsIntegrationPanel() {
             <Text style={styles.provider}>{providerName(item)}</Text>
             <Text style={styles.date}>{item.date > 0 ? new Date(item.date).toLocaleDateString() : 'Just received'}</Text>
           </View>
+          {(() => {
+            const parsed = parseMobileMoneySms(item);
+            return parsed ? (
+              <Text style={styles.parsedLine}>
+                {parsed.kind.toUpperCase()} · {parsed.amount !== undefined ? `RWF ${parsed.amount.toLocaleString()}` : 'Amount not found'}
+                {parsed.counterparty ? ` · ${parsed.counterparty}` : ''}
+                {parsed.confidence === 'low' ? ' · Needs review' : ''}
+              </Text>
+            ) : null;
+          })()}
           <Text numberOfLines={3} style={styles.body}>{item.body}</Text>
           <Text style={styles.sender}>Sender: {item.address || 'Unknown'}</Text>
         </View>
@@ -186,6 +197,7 @@ const styles = StyleSheet.create({
   messageTop: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
   provider: { color: INK, fontSize: 10, fontWeight: '800', flex: 1 },
   date: { color: MUTED, fontSize: 9 },
+  parsedLine: { color: BLUE, fontSize: 10, lineHeight: 15, fontWeight: '800', marginTop: 6 },
   body: { color: '#4C5260', fontSize: 10, lineHeight: 15, marginTop: 6 },
   sender: { color: MUTED, fontSize: 9, marginTop: 5 },
   disclaimer: { color: MUTED, fontSize: 9, lineHeight: 14, marginTop: 13 },
