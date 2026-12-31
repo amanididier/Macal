@@ -47,11 +47,15 @@ Native Kotlin code, Android permissions, native dependencies, or app configurati
 
 ## Current native capability
 
-The Kotlin module currently exposes:
+The Kotlin module exposes:
 - Android manufacturer, model, Android version, API level and telephony capability.
 - Active SIM subscription metadata after the user grants Android's `READ_PHONE_STATE` permission.
+- User-triggered SMS inbox scanning and a foreground incoming-SMS listener, gated by `READ_SMS` and `RECEIVE_SMS`.
+- USSD dialer handoff with `ACTION_DIAL` and explicit direct USSD handoff through `TelecomManager.placeCall` (with `ACTION_CALL` fallback), gated by `CALL_PHONE`. The direct-call method can select an active SIM phone account when its subscription ID is supplied.
 
-Macal does not read SIM phone numbers. The first SIM check is a device capability test, not a payment integration.
+SMS message data is processed locally. The initial parser only identifies possible transaction messages; provider-specific amount, recipient and reference extraction still requires real, redacted MTN and Airtel examples. The USSD template renderer is ready for verified templates, but no carrier dial strings are hardcoded until the exact Nokanda sequences are recovered and tested. Macal does not read SIM phone numbers or handle mobile-money PINs.
+
+**Distribution note:** Android SMS permissions are restricted by Google Play policy. The SMS functions are currently intended for controlled development APK testing; Play Store release eligibility must be reviewed separately.
 
 ## Transaction safety rules
 

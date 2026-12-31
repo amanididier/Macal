@@ -10,7 +10,10 @@
       "package": "com.macal.money",
       "versionCode": 1,
       "permissions": [
-        "READ_PHONE_STATE"
+        "READ_PHONE_STATE",
+        "READ_SMS",
+        "RECEIVE_SMS",
+        "CALL_PHONE"
       ]
     },
     "plugins": [
