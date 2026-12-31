@@ -15,7 +15,6 @@ import {
 
 import MacalNative, { type MacalDeviceProfile, type MacalSimSubscription } from './modules/macal-native';
 import SmsIntegrationPanel from './SmsIntegrationPanel';
-import SmsIntegrationPanel from './SmsIntegrationPanel';
 
 type Tab = 'Home' | 'Activity' | 'Insights' | 'Settings';
 type Provider = 'MTN MoMo' | 'Airtel Money';
