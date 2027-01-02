@@ -2,75 +2,55 @@
 
 Macal is a Rwanda-focused mobile-money companion for MTN MoMo and Airtel Money.
 
-## Technology
+## Android test build
 
-- Expo SDK 58, React Native 0.88 and TypeScript for the responsive Android-first interface.
-- A local Expo native module written in Kotlin for Android device and SIM capabilities.
-- GitHub Codespaces for browser-based development.
-- GitHub Actions for cloud Android APK builds.
-- Expo development client for live JavaScript/UI iteration on a physical phone.
-
-## Cloud-first workflow
-
-No local Android Studio installation is required for the normal development workflow.
-
-### Open the cloud workspace
-
-1. Open the repository in GitHub.
-2. Choose **Code → Codespaces → Create codespace on main**.
-3. Wait for the dev container to finish creating and installing dependencies.
-
-### Build an installable APK
-
-Every push to `main`, pull request, or manual run can trigger the **Macal Android APK** workflow.
+The production-style sideload APK is built by GitHub Actions. It contains the Macal JavaScript bundle and does not need Expo Go, Metro, a development server, or a computer after installation.
 
 1. Open the repository's **Actions** tab.
-2. Select **Macal Android APK**.
-3. Open the successful run.
-4. Download the `macal-android-development-apk` artifact.
-5. Extract the ZIP and install `app-debug.apk` on the Android phone.
+2. Open the latest successful **Macal Android APK** run.
+3. Download the artifact named `macal-android-v1.0.2-clean-install`.
+4. Extract the ZIP and install `app-release.apk` on an Android phone.
 
-The APK is a development build containing the Expo development client and Macal's Kotlin module. It is for testing, not public release.
+Each build uses a new version code. Uninstall an older Macal test build first if Android reports a package/signature conflict. Uninstalling may remove local app data.
 
-### See UI changes without reinstalling
+## Current payment handoff
 
-Install the development APK once. In the Codespaces terminal run:
+The app provides guarded entry flows for:
+- Send money to an individual.
+- Buy airtime for yourself or another Rwanda number.
+- Pay a merchant code.
+
+The user reviews the wallet, destination and amount before Macal opens Android's phone dialler. The user must select the correct SIM if prompted, follow the operator's USSD menu, verify the displayed recipient/merchant and amount, and enter their PIN only in the operator's secure prompt.
+
+The current safe handoff uses the operator menu `*182#`. For Airtel Money merchant payments, the Airtel Rwanda customer-service guide documents `*182*8*1#`. MTN merchant payments continue through the main menu until a direct sequence is verified. Macal does not guess menu templates, embed a PIN, or claim that opening USSD means a payment succeeded.
+
+## Permissions and privacy
+
+This direct-install build deliberately does not declare SMS inbox, SMS receive, phone-state, or direct-call permissions. This avoids asking for access to private SMS and phone data during installation. Dual-SIM selection is left to Android's own dialler.
+
+Consequently, SMS transaction import is temporarily unavailable in this sideload build. It will be restored only through a suitable Android permission and distribution approach. The Kotlin module's SMS methods are not exposed in the current Settings screen.
+
+## Transaction safety
+
+- Never collect, store, or send a mobile-money PIN to an AI model.
+- Always review the wallet, recipient or merchant, and amount before continuing.
+- The user authorizes the payment through the operator's own USSD flow.
+- A payment is successful only after trustworthy provider confirmation.
+- An unknown outcome must never trigger an automatic payment retry.
+- Do not display estimated balances or sample transactions as live provider data.
+
+## Technology
+
+- Expo SDK 58, React Native 0.88 and TypeScript.
+- Local Expo native module written in Kotlin.
+- GitHub Actions cloud Android APK builds.
+
+## Development checks
 
 ```bash
 npm install
-npx expo start --dev-client --tunnel
+npm run typecheck
+npx expo-doctor
 ```
 
-Keep the terminal running. Open Macal on the phone, choose the development server from the developer launcher, or scan the displayed QR code if prompted. JavaScript, layout and styling changes then appear through Fast Refresh.
-
-Native Kotlin code, Android permissions, native dependencies, or app configuration changes require another Android APK build and installation.
-
-## Current native capability
-
-The Kotlin module exposes:
-- Android manufacturer, model, Android version, API level and telephony capability.
-- Active SIM subscription metadata after the user grants Android's `READ_PHONE_STATE` permission.
-- User-triggered SMS inbox scanning and a foreground incoming-SMS listener, gated by `READ_SMS` and `RECEIVE_SMS`.
-- USSD dialer handoff with `ACTION_DIAL` and explicit direct USSD handoff through `TelecomManager.placeCall` (with `ACTION_CALL` fallback), gated by `CALL_PHONE`. The direct-call method can select an active SIM phone account when its subscription ID is supplied.
-
-SMS message data is processed locally. The initial parser only identifies possible transaction messages; provider-specific amount, recipient and reference extraction still requires real, redacted MTN and Airtel examples. The USSD template renderer is ready for verified templates, but no carrier dial strings are hardcoded until the exact Nokanda sequences are recovered and tested. Macal does not read SIM phone numbers or handle mobile-money PINs.
-
-**Distribution note:** Android SMS permissions are restricted by Google Play policy. The SMS functions are currently intended for controlled development APK testing; Play Store release eligibility must be reviewed separately.
-
-## Transaction safety rules
-
-- Never collect, store, or send a mobile-money PIN to an AI model.
-- Always show the recipient, network and amount for user review before authorization.
-- The user must authorize payments through the provider's secure flow.
-- A payment is successful only after trustworthy provider confirmation.
-- An unknown outcome must never trigger an automatic payment retry.
-- Sample balances and transactions must be clearly labelled and must never be presented as live provider data.
-
-## Roadmap
-
-1. Responsive home, send, activity, insights and settings screens.
-2. Cloud APK pipeline and live UI development loop.
-3. Physical-device SIM detection on MTN and Airtel.
-4. Safe USSD feasibility tests and explicit authorization hand-off.
-5. Notification/transaction confirmation ingestion.
-6. Local transaction history, categorization and spending insights.
+Native configuration changes require a fresh APK build. The installed release APK does not require a development server.
