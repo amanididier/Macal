@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 
 import MacalNative, { type MacalDeviceProfile, type MacalSimSubscription } from './modules/macal-native';
-import SmsIntegrationPanel from './SmsIntegrationPanel';
+import PaymentHub, { type PaymentFlow } from './PaymentHub';
 
 type Tab = 'Home' | 'Activity' | 'Insights' | 'Settings';
 type Provider = 'MTN MoMo' | 'Airtel Money';
@@ -58,10 +58,8 @@ function TransactionRow({ item }: { item: (typeof sampleTransactions)[number] })
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('Home');
-  const [screen, setScreen] = useState<'main' | 'send'>('main');
-  const [provider, setProvider] = useState<Provider>('MTN MoMo');
-  const [recipient, setRecipient] = useState('');
-  const [amount, setAmount] = useState('');
+  const [screen, setScreen] = useState<'main' | 'payment'>('main');
+  const [paymentFlow, setPaymentFlow] = useState<PaymentFlow>('send');
   const { width } = useWindowDimensions();
   const compact = width < 370;
   const [deviceProfile, setDeviceProfile] = useState<MacalDeviceProfile | null>(null);
@@ -112,54 +110,17 @@ export default function App() {
 
   const totalBalance = 'Connect your wallets';
 
-  const startSend = () => {
-    setScreen('send');
+  const startPayment = (flow: PaymentFlow) => {
+    setPaymentFlow(flow);
+    setScreen('payment');
     setTab('Home');
-  };
-
-  const submitSend = () => {
-    if (!recipient.trim() || !amount.trim()) {
-      Alert.alert('A little more information', 'Enter the recipient and amount to continue.');
-      return;
-    }
-    Alert.alert(
-      'Review your transfer',
-      `Provider: ${provider}\nRecipient: ${recipient}\nAmount: RWF ${amount}\n\nThis prototype does not initiate a payment yet.`,
-      [{ text: 'Edit', style: 'cancel' }, { text: 'Got it', onPress: () => setScreen('main') }],
-    );
   };
 
   return (
     <View style={styles.root}>
       <StatusBar barStyle="dark-content" />
-      {screen === 'send' ? (
-        <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-          <View style={styles.topLine}>
-            <Pressable onPress={() => setScreen('main')} style={styles.backButton}><Text style={styles.backText}>‹</Text></Pressable>
-            <Text style={styles.topTitle}>Send money</Text>
-            <View style={{ width: 42 }} />
-          </View>
-          <Text style={styles.eyebrow}>TRANSFER</Text>
-          <Text style={styles.heroHeading}>Who are you{ '\n' }sending to?</Text>
-          <Text style={styles.helper}>Choose your mobile-money network and enter the recipient details.</Text>
-          <View style={styles.providerRow}>
-            {(['MTN MoMo', 'Airtel Money'] as Provider[]).map((p) => (
-              <Pressable key={p} onPress={() => setProvider(p)} style={[styles.provider, provider === p && styles.providerSelected]}>
-                <View style={[styles.providerDot, { backgroundColor: p === 'MTN MoMo' ? '#FFCC00' : '#E52B35' }]} />
-                <Text style={[styles.providerText, provider === p && styles.providerTextSelected]}>{p}</Text>
-              </Pressable>
-            ))}
-          </View>
-          <Text style={styles.fieldLabel}>Phone number or merchant code</Text>
-          <TextInput value={recipient} onChangeText={setRecipient} placeholder="07X XXX XXXX" placeholderTextColor="#A5A9B2" keyboardType="phone-pad" style={styles.input} />
-          <Text style={styles.fieldLabel}>Amount</Text>
-          <View style={styles.amountInputWrap}>
-            <Text style={styles.currencyPrefix}>RWF</Text>
-            <TextInput value={amount} onChangeText={setAmount} placeholder="0" placeholderTextColor="#A5A9B2" keyboardType="number-pad" style={styles.amountInput} />
-          </View>
-          <View style={styles.notice}><Text style={styles.noticeText}>You'll review the recipient and amount before any payment is authorized. Macal will never ask you to share your mobile-money PIN with an AI assistant.</Text></View>
-          <Pressable onPress={submitSend} style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}><Text style={styles.primaryButtonText}>Review transfer</Text></Pressable>
-        </ScrollView>
+      {screen === 'payment' ? (
+        <PaymentHub initialFlow={paymentFlow} onBack={() => setScreen('main')} />
       ) : (
         <>
           <ScrollView contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
@@ -186,9 +147,9 @@ export default function App() {
 
                 <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>Quick actions</Text><Text style={styles.sectionHint}>YOUR MONEY, ONE PLACE</Text></View>
                 <View style={styles.actionsGrid}>
-                  <Action label="Send" icon="↗" onPress={startSend} />
-                  <Action label="Buy airtime" icon="＋" onPress={() => Alert.alert('Coming next', 'Airtime purchase flow is in the next build stage.')} />
-                  <Action label="Pay bill" icon="▤" onPress={() => Alert.alert('Coming next', 'Bill payments are in the next build stage.')} />
+                  <Action label="Send" icon="↗" onPress={() => startPayment('send')} />
+                  <Action label="Buy airtime" icon="＋" onPress={() => startPayment('airtime')} />
+                  <Action label="Pay merchant" icon="▤" onPress={() => startPayment('merchant')} />
                   <Action label="Request" icon="↓" onPress={() => Alert.alert('Coming next', 'Payment requests are in the next build stage.')} />
                 </View>
 
@@ -241,7 +202,10 @@ export default function App() {
                     </View>
                   ))}
                 </View>
-                <SmsIntegrationPanel />
+                <View style={styles.deviceCard}>
+                  <Text style={styles.settingText}>Transaction message import</Text>
+                  <Text style={styles.deviceMeta}>SMS inbox access is not requested by this direct-install build. This keeps sensitive SMS permissions out of the installation request. USSD payments remain available; transaction import will be enabled through an approved Android permission and distribution path.</Text>
+                </View>
                 {['Mobile-money networks', 'Privacy and permissions', 'Notifications', 'Appearance', 'About Macal'].map((item) => <View key={item} style={styles.settingRow}><Text style={styles.settingText}>{item}</Text><Text style={styles.settingChevron}>›</Text></View>)}
                 <View style={styles.notice}><Text style={styles.noticeText}>Macal is currently a development prototype. No real payments are made from these screens.</Text></View>
               </>
