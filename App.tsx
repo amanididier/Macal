@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import {
   Alert,
-  PermissionsAndroid,
-  Platform,
   Pressable,
   ScrollView,
   StatusBar,
@@ -13,11 +11,10 @@ import {
   useWindowDimensions,
 } from 'react-native';
 
-import MacalNative, { type MacalDeviceProfile, type MacalSimSubscription } from './modules/macal-native';
+import MacalNative, { type MacalDeviceProfile } from './modules/macal-native';
 import PaymentHub, { type PaymentFlow } from './PaymentHub';
 
 type Tab = 'Home' | 'Activity' | 'Insights' | 'Settings';
-type Provider = 'MTN MoMo' | 'Airtel Money';
 
 const COLORS = {
   ink: '#111318',
@@ -63,8 +60,6 @@ export default function App() {
   const { width } = useWindowDimensions();
   const compact = width < 370;
   const [deviceProfile, setDeviceProfile] = useState<MacalDeviceProfile | null>(null);
-  const [simSubscriptions, setSimSubscriptions] = useState<MacalSimSubscription[]>([]);
-  const [simCheckMessage, setSimCheckMessage] = useState('SIM information has not been checked yet.');
 
   React.useEffect(() => {
     try {
@@ -74,39 +69,7 @@ export default function App() {
     }
   }, []);
 
-  const checkSimSubscriptions = async () => {
-    if (Platform.OS !== 'android') {
-      setSimCheckMessage('SIM inspection is currently available on Android only.');
-      return;
-    }
 
-    const permission = await PermissionsAndroid.request(
-      PermissionsAndroid.PERMISSIONS.READ_PHONE_STATE,
-      {
-        title: 'Allow Macal to identify your SIM cards',
-        message: 'Macal uses this permission to identify your mobile networks and select the correct SIM for a transaction. It does not read your contacts or mobile-money PIN.',
-        buttonPositive: 'Allow',
-        buttonNegative: 'Not now',
-      },
-    );
-
-    if (permission !== PermissionsAndroid.RESULTS.GRANTED) {
-      setSimCheckMessage('SIM permission was not granted. You can enable it later in Android settings.');
-      return;
-    }
-
-    try {
-      const result = MacalNative.getSimSubscriptions();
-      setSimSubscriptions(result.subscriptions);
-      setSimCheckMessage(
-        result.subscriptions.length
-          ? `Found ${result.subscriptions.length} active SIM subscription(s).`
-          : 'Permission granted, but Android did not report an active SIM subscription.',
-      );
-    } catch {
-      setSimCheckMessage('We could not read SIM information on this device.');
-    }
-  };
 
   const totalBalance = 'Connect your wallets';
 
@@ -186,21 +149,9 @@ export default function App() {
                       : 'Device information is not available on this phone.'}
                   </Text>
                   <Text style={styles.deviceMeta}>
-                    {deviceProfile?.hasTelephony ? 'Telephony hardware detected' : 'Telephony capability not yet confirmed'}
+                    {deviceProfile?.hasTelephony ? 'Mobile network hardware detected' : 'Mobile network capability not confirmed'}
                   </Text>
-                  <Pressable onPress={checkSimSubscriptions} style={styles.secondaryButton}>
-                    <Text style={styles.secondaryButtonText}>Detect my SIM cards</Text>
-                  </Pressable>
-                  <Text style={styles.deviceMeta}>{simCheckMessage}</Text>
-                  {simSubscriptions.map((sim) => (
-                    <View key={sim.subscriptionId} style={styles.simRow}>
-                      <View style={styles.networkDot} />
-                      <View style={{ flex: 1 }}>
-                        <Text style={styles.settingText}>{sim.carrierName}</Text>
-                        <Text style={styles.deviceMeta}>{sim.displayName} · SIM slot {sim.simSlotIndex + 1}</Text>
-                      </View>
-                    </View>
-                  ))}
+                  <Text style={styles.deviceMeta}>Macal does not need access to your contacts, SMS inbox or phone state to open a payment menu. On dual-SIM phones, choose the correct SIM in the Android dialler.</Text>
                 </View>
                 <View style={styles.deviceCard}>
                   <Text style={styles.settingText}>Transaction message import</Text>
