@@ -2,18 +2,15 @@
   "expo": {
     "name": "Macal",
     "slug": "macal",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "scheme": "macal",
     "android": {
       "package": "com.macal.money",
-      "versionCode": 2,
+      "versionCode": 3,
       "permissions": [
-        "READ_PHONE_STATE",
-        "READ_SMS",
-        "RECEIVE_SMS",
-        "CALL_PHONE"
+        "READ_PHONE_STATE"
       ]
     },
     "plugins": [],
