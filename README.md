@@ -8,7 +8,7 @@ The production-style sideload APK is built by GitHub Actions. It contains the Ma
 
 1. Open the repository's **Actions** tab.
 2. Open the latest successful **Macal Android APK** run.
-3. Download the artifact named `macal-android-v1.0.2-clean-install`.
+3. Download the artifact named `macal-android-v1.0.3-clean-install`.
 4. Extract the ZIP and install `app-release.apk` on an Android phone.
 
 Each build uses a new version code. Uninstall an older Macal test build first if Android reports a package/signature conflict. Uninstalling may remove local app data.
